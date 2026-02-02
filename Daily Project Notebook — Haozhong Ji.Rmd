@@ -1,0 +1,236 @@
+---
+title: "Daily Project Notebook"
+author: "Haozhong Ji"
+date: "2026-02-02"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## Day 1 — January 30, 2026
+
+### Morning: Team discussion
+
+We had our team meeting at 10am and talked about the professor’s feedback from the proposal.
+
+Two sentences stayed in my mind:
+
+1. “Just an API wrapper is not interesting.”  
+2. “Make it something you can put on your resume.”
+
+This changed our plan a lot. We decided to add analytics: health scores, bus factor, and trend charts.
+
+My role changed too. At first I was going to write `globals.R` and its tests. But we moved that work to Tao because he needs to know all the column names in his analytics functions. It is more natural that he owns that part.
+
+Now my main tasks are:
+
+- Package setup and structure  
+- Documentation (README, vignette)  
+- CI/CD (GitHub Actions)  
+- Project governance (license, contributing guide)
+
+Less coding, more writing. But documentation is important. Without good docs, nobody will use the package.
+
+### What I did today
+
+**1. Set up package structure with `usethis`**
+
+I ran these commands:
+
+```r
+usethis::create_package("ghhealth")
+usethis::use_testthat()
+usethis::use_mit_license()
+usethis::use_readme_rmd()
+````
+
+Then I edited `DESCRIPTION`:
+
+* Set the title and description.
+* Added all three authors.
+* Added imports: `httr2`, `tibble`, `dplyr`, `purrr`, `rlang`.
+* Added suggests: `ggplot2`, `testthat`, `knitr`.
+
+**2. Created governance documents**
+
+* `LICENSE.md` — MIT license.
+* `CODE_OF_CONDUCT.md` — based on Contributor Covenant.
+* `CONTRIBUTING.md` — explains our workflow and each person’s area.
+
+These files make the project look more professional and also match the course requirements.
+
+**3. Set up GitHub Actions**
+
+I created `.github/workflows/R-CMD-check.yaml`. It runs `R CMD check` on each push and pull request.
+
+I used the template from `r-lib/actions`. It works well for most R packages.
+
+CI also needs a GitHub token. I added it as a repository secret `GITHUB_TOKEN` and used it in the workflow:
+
+```yaml
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+**4. Created the repo on GitHub**
+
+I created the repo `UBCTAO/ghhealth` and set branch protection so we work through branches and pull requests, not direct pushes to `main`.
+
+### Problems I hit
+
+1. GitHub Actions failed the first time because I forgot the token secret. After I added it, tests that need the API are skipped when the token is missing.
+2. `DESCRIPTION` formatting is strict. I had to fix spaces and line breaks to remove warnings.
+
+### Commits
+
+* `init: set up R package structure`
+* `docs: add LICENSE, CODE_OF_CONDUCT, CONTRIBUTING`
+* `ci: configure GitHub Actions for R CMD check`
+
+---
+
+## Day 2 — January 31, 2026
+
+### Morning: Documentation day
+
+Today I focused on the README and the vignette. These are what users see first.
+
+**1. Wrote `README.Rmd`**
+
+Main sections:
+
+* Overview: one-sentence summary of the package.
+* Installation: how to install from GitHub.
+* Setup: how to set `GITHUB_TOKEN`.
+* Quick start: simple example code.
+* Main functions: short description for each function.
+* Case study: link to the vignette.
+* Contributing and license.
+
+I also added badges for R-CMD-check status and license. Then I knitted it to `README.md` so GitHub can display it.
+
+**2. Created the vignette**
+
+File: `vignettes/ghhealth-workflow.Rmd`.
+
+The vignette is a full tutorial. It uses real repos: `ggplot2`, `dplyr`, `data.table`, `rlang`.
+
+Sections:
+
+1. Setup and authentication.
+2. Search for repos.
+3. Get repo summary.
+4. Analyze health scores.
+5. Check bus factor risk.
+6. Compare activity trends.
+7. Visualize with ggplot2.
+
+Some chunks call the GitHub API. To avoid breaking `R CMD check` when rate limits are hit, I turned off evaluation for a few heavy chunks (`eval = FALSE`) and used `tryCatch` in others.
+
+**3. Wrote tests for `gh_top_contributors()`**
+
+File: `tests/testthat/test-contributors.R`.
+
+Tests check:
+
+* The function returns a tibble.
+* It has `author_login` and `n_commits` columns.
+* Results are sorted by `n_commits` descending.
+* The `top` argument works.
+
+### Afternoon: Final integration
+
+I ran:
+
+```r
+devtools::document()
+devtools::test()
+devtools::check()
+```
+
+Result:
+
+* All tests pass.
+* No errors, no warnings.
+
+At this point the package is in good shape.
+
+### Reflection on this project
+
+Looking back at our first proposal, I see a big difference.
+
+**Proposal version:**
+
+* Only a few simple API functions.
+* No analytics.
+* Basic README.
+* No vignette.
+* No CI.
+
+**Final version:**
+
+* 10+ functions, including analytics.
+* Health score system.
+* Bus factor analysis and trend functions.
+* Full README with examples.
+* Complete vignette with real case study.
+* GitHub Actions CI.
+* A full test suite.
+
+The professor’s feedback pushed us to make a real tool, not just homework.
+
+I learned:
+
+* How to structure an R package.
+* How to write README and vignette that people can follow.
+* How to set up CI for R.
+* How to keep documentation and code in sync.
+
+### What could be better
+
+If we had more time, I would like to:
+
+* Add a `pkgdown` website.
+* Add more examples to the function documentation.
+* Maybe record a short video demo.
+
+### Commits
+
+* `docs: write comprehensive README`
+* `docs: create ghhealth-workflow vignette`
+* `test: add tests for gh_top_contributors()`
+* `docs: final polish before submission`
+
+---
+
+## Summary
+
+| Task                | Status |
+| ------------------- | ------ |
+| Package structure   | Done   |
+| DESCRIPTION         | Done   |
+| LICENSE.md          | Done   |
+| CODE_OF_CONDUCT.md  | Done   |
+| CONTRIBUTING.md     | Done   |
+| GitHub Actions CI   | Done   |
+| README.Rmd / .md    | Done   |
+| Vignette            | Done   |
+| test-contributors.R | Done   |
+
+Note: `globals.R` and its tests were moved to Tao.
+
+### What changed from proposal
+
+| Aspect        | Proposal | Final                            |
+| ------------- | -------- | -------------------------------- |
+| Functions     | 5        | 10+                              |
+| Analytics     | None     | Health score, bus factor, trends |
+| Documentation | Basic    | Full README + vignette           |
+| Tests         | Few      | 20+ tests                        |
+| CI            | None     | GitHub Actions                   |
+
+The main story: we started with a simple API wrapper idea, then turned it into a small analytics toolkit. I am proud of this change.
+
